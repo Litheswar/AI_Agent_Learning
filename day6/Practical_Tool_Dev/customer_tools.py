@@ -1,6 +1,6 @@
 from langchain.tools import tool
 from pydantic import BaseModel, Field
-from order_database import ORDERS
+from .order_database import ORDERS
 
 class OrderInput(BaseModel):
     order_id : str = Field(
