@@ -1,29 +1,31 @@
-
 from dataclasses import dataclass
-
-from day10.Software_Assist.test_database import USERS
-
+from day10.Software_Assist.database import USERS
 
 @dataclass(frozen=True)
 class UserContext:
     user_id: str
-    role: str
-
-
-def can_access_test(context: UserContext, owner_id: str) -> bool:
-
-    user = USERS.get(context.user_id)
-
+    
+def has_permission(user_id: str, project_id: str, action: str) -> bool:
+    user = USERS.get(user_id)
+    
     if user is None:
         return False
 
-    if user["role"] != context.role:
+    role = user["role"]
+
+    if action not in ["read", "write"]:
         return False
 
-    if context.role == "admin":
+    if role == "admin":
         return True
 
-    if context.role == "developer":
-        return context.user_id == owner_id
+    if project_id not in user["projects"]:
+        return False
+
+    if role == "developer":
+        return True
+
+    if role == "viewer" and action == "read":
+        return True
 
     return False
